@@ -68,7 +68,7 @@ body.night .log-row.miss{color:#ff8f93;background:rgba(229,72,77,.16)}
 </head>
 <body>
 <main id="app"></main>
-<footer style="text-align:center;padding:8px 14px 24px"><b>صدقة جارية</b> 🤍<br><small><a href="https://forms.gle/JEHyd2SQxEHoW5sG6" target="_blank" rel="noopener noreferrer" style="color:var(--sea);text-decoration:none;border-bottom:1px dashed var(--line)">اقتراح أو شكوى 💬</a></small><br><small>جميع الحقوق محفوظة © ٢٠٢٦ لصاحبة الموقع: حبيبة تامر حسين</small></footer>
+<footer style="text-align:center;padding:8px 14px 24px"><b>صدقة جارية</b> 🤍<br><small><a href="https://forms.gle/JEHyd2SQxEHoW5sG6" target="_blank" rel="noopener noreferrer" style="color:var(--sea);text-decoration:none;border-bottom:1px dashed var(--line)">اقتراح أو شكوى 💬</a> · <button data-a="share" style="border:0;padding:0;color:var(--sea);border-bottom:1px dashed var(--line);border-radius:0;font-size:inherit">مشاركة التطبيق 🤍</button></small><div id="share-toast" style="margin-top:4px;font-size:13px;color:var(--green)"></div><br><small>جميع الحقوق محفوظة © ٢٠٢٦ لصاحبة الموقع: حبيبة تامر حسين</small></footer>
 <script>
 // === إعداد المزامنة بالإيميل (Firebase) ===
 // الصقي هنا بيانات مشروع Firebase المجاني (مشروحة في ملف خطوات-التشغيل.md)
@@ -115,6 +115,7 @@ async function initCloud(){
     await loadScript('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js');
     if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
     fbAuth=firebase.auth();
+    try{await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}
     fbDb=firebase.firestore();
     fbAuth.onAuthStateChanged(async u=>{
       user=u||null;
@@ -216,7 +217,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 
-let view='home',all=false,yest=false,open=null,demo=null,demoFrom='home',night=null,wipe=false,savedScroll=0,savedGardenScroll=0,navDepth=0,logAll=false,nameSaved=false,dirtyCloud=false;
+let view='home',all=false,yest=false,open=null,demo=null,demoFrom='home',night=null,wipe=false,savedScroll=0,savedGardenScroll=0,navDepth=0,logAll=false,nameSaved=false,dirtyCloud=false,installHelp=false,shareMsg='';
 try{const _n=localStorage.getItem('faseela-night');if(_n==='1')night=true;else if(_n==='0')night=false;}catch(e){}
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const appNow=()=>new Date(Date.now()-4*36e5);
@@ -354,6 +355,7 @@ function tree(st,mini=false,todayT=null){
  const extra=mini?'':flowersHtml(st,todayT)+petalsHtml(st);
  return`<div class="tree-scene${mini?' mini':''}" role="img" aria-label="شجرتك"><div class="tree-orb"></div><div class="tree-ground"></div><div class="tree-wrap"><img src="${src}" class="${cls}" alt="شجرتك" loading="eager" decoding="async"></div>${extra}</div>`;
 }
+const isInstalled=()=>window.matchMedia('(display-mode: standalone)').matches||!!window.navigator.standalone;
 const isNight=()=>night??(new Date().getHours()>=18||new Date().getHours()<5);
 const btn=(a,label,on,cls='')=>`<button data-a="${a}" class="${on?'on':''} ${cls}" aria-pressed="${!!on}">${label}</button>`;
 const row=(title,ctrl,sub)=>`<div class="row"><span>${title}${sub?`<br><small>${sub}</small>`:''}</span><span class="btns">${ctrl}</span></div>`;
@@ -364,7 +366,10 @@ function render(){
  document.body.classList.toggle('night',isNight());
  const A=document.getElementById('app');
  const accBtn=btn('view:'+(view==='auth'?'home':'auth'),user?'☁️ ✓':'☁️',view==='auth'||!!user);
- const head=`<div class="row"><div><h1>فسيلة 🌱</h1><small>لتكن صدقة</small></div><div class="btns">${installPrompt?btn('install','تثبيت'):''}${accBtn}${btn('night',isNight()?'☀️':'🌙')}${S.g?btn('view:'+(view==='home'?'garden':'home'),view==='home'?'جنينتي':'رجوع'):''}</div></div>`;
+ const head=`<div class="row"><div><h1>فسيلة 🌱</h1><small>لتكن صدقة</small></div><div class="btns">${!isInstalled()?btn('install','📲 تثبيت'):''}${accBtn}${btn('night',isNight()?'☀️':'🌙')}${S.g?btn('view:'+(view==='home'?'garden':'home'),view==='home'?'جنينتي':'رجوع'):''}</div></div>`;
+ if(installHelp){
+  A.innerHTML=head+`<div class="card"><h2>تثبيت تطبيق فسيلة 📲</h2><p style="margin:6px 0"><b>على أندرويد (Chrome):</b><br><small>اضغط على الثلاث نقاط ⋮ أعلى المتصفح ← «تثبيت التطبيق» أو «الإضافة إلى الشاشة الرئيسية».</small></p><p style="margin:10px 0"><b>على آيفون (Safari):</b><br><small>اضغط زر المشاركة ⬆️ أسفل الشاشة ← «إضافة إلى الشاشة الرئيسية».</small></p><div class="btns" style="margin-top:10px">${btn('closeinstall','حسنًا',0,'main')}</div></div>`;return;
+ }
  if(view==='auth'){
   let body='';
   if(!hasCloud){
@@ -372,7 +377,7 @@ function render(){
   }else if(user){
    body=`<div class="card"><h2>حسابك ☁️</h2><p>مسجّل الدخول بـ: <b>${esc(user.email)}</b></p><p><small>${esc(syncMsg||'متزامن تلقائيًا بين كل أجهزتك')}</small></p><div class="btns">${btn('sync','مزامنة الآن',0,'main')}${btn('logout','تسجيل خروج')}${btn('view:home','رجوع')}</div></div>`;
   }else{
-   body=`<div class="card"><h2>${authMode==='login'?'تسجيل الدخول':authMode==='signup'?'حساب جديد':'استعادة كلمة المرور'}</h2><p><small>لحفظ تقدمك بالإيميل ومزامنته على أي جهاز بنفس شكل فسيلة تمامًا.</small></p><div class="row"><input id="em" type="email" placeholder="البريد الإلكتروني" style="width:100%;text-align:right;cursor:text"></div>${authMode==='reset'?'':'<div class="row"><input id="pw" type="password" placeholder="كلمة المرور (6 أحرف فأكثر)" style="width:100%;text-align:right;cursor:text"></div>'}${authMsg?`<p><small style="color:#e5484d">${esc(authMsg)}</small></p>`:''}<div class="btns" style="margin-top:8px">${btn('authdo',authMode==='login'?'دخول':authMode==='signup'?'إنشاء حساب':'إرسال رابط الاستعادة',0,'main')}${authMode==='reset'?'':btn('authgoogle','الدخول بحساب Google',0,'on')}${btn('authmode:'+(authMode==='login'?'signup':'login'),authMode==='login'?'حساب جديد':'لديّ حساب')}${authMode==='login'?btn('authmode:reset','نسيت كلمة المرور'):''}${btn('view:home','رجوع')}</div></div>`;
+   body=`<div class="card"><h2>${authMode==='login'?'تسجيل الدخول':authMode==='signup'?'حساب جديد':'استعادة كلمة المرور'}</h2><p><small>لحفظ تقدمك ومزامنته على أي جهاز. يبقى حسابك مسجّلًا تلقائيًا على هذا الجهاز.</small></p><form id="authform" autocomplete="on"><div class="row"><input id="em" name="email" type="email" autocomplete="email" placeholder="البريد الإلكتروني" style="width:100%;text-align:right;cursor:text"></div>${authMode==='reset'?'':'<div class="row"><input id="pw" name="password" type="password" autocomplete="'+(authMode==='signup'?'new-password':'current-password')+'" placeholder="كلمة المرور (6 أحرف فأكثر)" style="width:100%;text-align:right;cursor:text"></div>'}${authMsg?`<p><small style="color:#e5484d">${esc(authMsg)}</small></p>`:''}<div class="btns" style="margin-top:8px"><button type="submit" data-a="authdo" class="main">${authMode==='login'?'دخول':authMode==='signup'?'إنشاء حساب':'إرسال رابط الاستعادة'}</button>${authMode==='reset'?'':btn('authgoogle','الدخول بحساب Google',0,'on')}${btn('authmode:'+(authMode==='login'?'signup':'login'),authMode==='login'?'حساب جديد':'لديّ حساب')}${authMode==='login'?btn('authmode:reset','نسيت كلمة المرور'):''}${btn('view:home','رجوع')}</div></form><p style="margin:8px 0 0"><small>إذا كنتَ سجّلت سابقًا بحساب Google فاستخدم زر Google مباشرة (ولن تحتاج كلمة مرور منفصلة).</small></p></div>`;
   }
   A.innerHTML=head+body;return;
  }
@@ -383,7 +388,7 @@ function render(){
  const st=status();
  if(view==='garden'){
   let h='';TREE_STAGES.forEach((t,i)=>{if(st.count>=t[0])h+=`<button class="mini-btn" data-a="demo:${t[0]}:ok:garden">${tree({count:t[0],health:1,state:'ok',deeds:st.deeds},true)}<small>${t[2]}</small></button>`});
-  A.innerHTML=head+`<div class="card"><h2>جنينتي</h2>${h?`<div class="minis">${h}</div><p style="text-align:center;margin:8px 0 0"><small>اضغط على أي مرحلة لمعاينتها</small></p>`:'<p>تظهر مراحل شجرتك هنا مع استمرار التزامك.</p>'}</div><div class="card"><h3>مدى الالتزام وسجل الأيام</h3><p style="margin:0 0 8px"><small>إجمالي أيام الالتزام: <b>${st.count}</b> — الأيام الفائتة تظهر باللون الأحمر دون أن يضيع تقدمك.</small></p>${dayLogHtml()}</div><div class="card"><h3>اسمي (اختياري)</h3><div class="row"><input id="uname" maxlength="25" placeholder="الاسم الذي تحب أن نناديك به" value="${esc(S.name||'')}" style="flex:1;text-align:right;cursor:text">${btn('savename',nameSaved?'تم ✓':'حفظ',nameSaved,'main')}</div></div><div class="card"><h3>ألوان الورد اليومي</h3><p style="margin:0 0 6px"><small>تظهر ورود أعمال الخير التي أتممتها اليوم على الشجرة وتتجدد كل يوم.</small></p>${DEEDS.map(x=>`<div>${flIcon(x[0])} ${x[1]}</div>`).join('')}${S.custom.map((c,i)=>`<div>${flIcon(c.id)} ${esc(c.n)}</div>`).join('')}</div><div class="card"><h3>للتجربة: شكل الشجرة</h3><div class="btns">${TREE_STAGES.map((t,i)=>btn('demo:'+t[0]+':ok:garden','مرحلة '+(i+1))).join('')}${btn('demo:28:pale:garden','باهتة')}${btn('demo:28:wilt:garden','ذابلة')}</div></div><div class="card">${wipe?'<p>ستُمسح كل بياناتك'+(user?' من هذا الجهاز ومن حسابك':' من هذا المتصفح')+'. متأكد؟</p>'+btn('wipe','نعم، امسح')+' '+btn('nowipe','إلغاء'):btn('askwipe','امسح بياناتي')}</div>`;return}
+  A.innerHTML=head+`<div class="card"><h2>جنينتي</h2>${h?`<div class="minis">${h}</div><p style="text-align:center;margin:8px 0 0"><small>اضغط على أي مرحلة لمعاينتها</small></p>`:'<p>تظهر مراحل شجرتك هنا مع استمرار التزامك.</p>'}</div><div class="card"><h3>مدى الالتزام وسجل الأيام</h3><p style="margin:0 0 8px"><small>إجمالي أيام الالتزام: <b>${st.count}</b> — الأيام الفائتة تظهر باللون الأحمر دون أن يضيع تقدمك.</small></p>${dayLogHtml()}</div><div class="card"><h3>اسمي (اختياري)</h3><div class="row"><input id="uname" maxlength="25" placeholder="الاسم الذي تحب أن نناديك به" value="${esc(S.name||'')}" style="flex:1;text-align:right;cursor:text">${btn('savename',nameSaved?'تم ✓':'حفظ',nameSaved,'main')}</div></div><div class="card"><h3>شارك فسيلة واجعلها صدقة جارية 🤍</h3><p style="margin:0 0 8px"><small>ساعد غيرك على بناء عاداته اليومية بسهولة.</small></p><div class="btns">${btn('share','مشاركة التطبيق 🤍',0,'main')}${!isInstalled()?btn('install','📲 تثبيت على الجهاز'):''}</div>${shareMsg?`<p style="margin:6px 0 0"><small style="color:var(--green)">${esc(shareMsg)}</small></p>`:''}</div><div class="card"><h3>ألوان الورد اليومي</h3><p style="margin:0 0 6px"><small>تظهر ورود أعمال الخير التي أتممتها اليوم على الشجرة وتتجدد كل يوم.</small></p>${DEEDS.map(x=>`<div>${flIcon(x[0])} ${x[1]}</div>`).join('')}${S.custom.map((c,i)=>`<div>${flIcon(c.id)} ${esc(c.n)}</div>`).join('')}</div><div class="card"><h3>للتجربة: شكل الشجرة</h3><div class="btns">${TREE_STAGES.map((t,i)=>btn('demo:'+t[0]+':ok:garden','مرحلة '+(i+1))).join('')}${btn('demo:28:pale:garden','باهتة')}${btn('demo:28:wilt:garden','ذابلة')}</div></div><div class="card">${wipe?'<p>ستُمسح كل بياناتك'+(user?' من هذا الجهاز ومن حسابك':' من هذا المتصفح')+'. متأكد؟</p>'+btn('wipe','نعم، امسح')+' '+btn('nowipe','إلغاء'):btn('askwipe','امسح بياناتي')}</div>`;return}
  const d=day(),f=S.g==='f',paused=f&&d.pause,L=level(d),hr=new Date().getHours(),slot=hr>=4&&hr<12?0:hr>=12&&hr<17?1:2;
  const friday=new Date(curKey()+'T12:00').getDay()===5;
  const shown=demo||st;
@@ -403,9 +408,32 @@ function render(){
  <div class="card"><h3>مهامي الخاصة</h3>${S.custom.map((c,i)=>row(`${flIcon(c.id)} ${esc(c.n)}`,btn('t:'+c.id,d.t[c.id]?'✓ تم':'لم يتم بعد',d.t[c.id])+btn('del:'+i,'حذف'))).join('')}${S.custom.length<3?'<div class="row"><input id="new" maxlength="40" placeholder="مهمة جديدة" aria-label="مهمة جديدة">'+btn('add','أضف',0,'main')+'</div>':''}</div>`;
  A.innerHTML=h;
 }
+
+async function doShare(){
+ const url=location.origin+location.pathname;
+ const text='فسيلة 🌱 — تطبيق مجاني وصدقة جارية لمتابعة العبادات اليومية والأذكار وشجرة تنمو بالتزامك';
+ try{
+  if(navigator.share){await navigator.share({title:'فسيلة',text,url});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text+'\n'+url);}
+  else{const t=document.createElement('textarea');t.value=text+'\n'+url;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();}
+  shareMsg='تم نسخ رابط التطبيق للمشاركة ✓';
+  const toast=document.getElementById('share-toast');if(toast)toast.textContent=shareMsg;
+  if(view==='garden')render();
+  setTimeout(()=>{shareMsg='';const t2=document.getElementById('share-toast');if(t2)t2.textContent='';if(view==='garden')render();},2500);
+ }catch(e){}
+}
+document.addEventListener('click',e=>{
+ const sh=e.target.closest('[data-a="share"]');
+ if(sh){e.preventDefault();doShare();}
+});
+document.addEventListener('submit',e=>{
+ if(e.target&&e.target.id==='authform')e.preventDefault();
+});
 document.getElementById('app').addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const[a,x,y]=b.dataset.a.split(':');const entering=(a==='open'&&!!x)||(a==='view'&&x!=='home')||a==='g';const leaving=(a==='open'&&!x)||(a==='view'&&x==='home');
- if(a==='install'&&installPrompt){installPrompt.prompt();installPrompt=null;render();return}
+ if(a==='install'){if(installPrompt){installPrompt.prompt();installPrompt=null;render();return}installHelp=true;render();return}
+ if(a==='closeinstall'){installHelp=false;render();return}
+ if(a==='share'){return}
  if(a==='authmode'){authMode=x;authMsg='';render();return}
  if(a==='sync'){syncMsg='جارٍ المزامنة...';render();await pullCloud();return}
  if(a==='logout'){clearTimeout(syncTimer);if(fbAuth)await fbAuth.signOut();S={g:'',name:'',days:{},custom:[],start:'',updatedAt:0};try{localStorage.removeItem(KEY)}catch(e){}authMsg='';syncMsg='';view='home';render();return}
