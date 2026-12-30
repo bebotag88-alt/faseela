@@ -177,7 +177,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 
-let view='home',all=false,yest=false,open=null,demo=null,night=null,wipe=false;
+let view='home',all=false,yest=false,open=null,demo=null,night=null,wipe=false,savedScroll=0,navDepth=0;
 try{const _n=localStorage.getItem('faseela-night');if(_n==='1')night=true;else if(_n==='0')night=false;}catch(e){}
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const appNow=()=>new Date(Date.now()-4*36e5);
@@ -299,7 +299,7 @@ function render(){
  A.innerHTML=h;
 }
 document.getElementById('app').addEventListener('click',async e=>{
- const b=e.target.closest('[data-a]');if(!b)return;const[a,x,y]=b.dataset.a.split(':');const top=['open','view','g'].includes(a);
+ const b=e.target.closest('[data-a]');if(!b)return;const[a,x,y]=b.dataset.a.split(':');const entering=(a==='open'&&!!x)||(a==='view'&&x!=='home')||a==='g';const leaving=(a==='open'&&!x)||(a==='view'&&x==='home');
  if(a==='install'&&installPrompt){installPrompt.prompt();installPrompt=null;render();return}
  if(a==='authmode'){authMode=x;authMsg='';render();return}
  if(a==='sync'){syncMsg='جارٍ المزامنة...';render();await pullCloud();return}
@@ -337,8 +337,18 @@ document.getElementById('app').addEventListener('click',async e=>{
  if(a==='g'){const un=document.getElementById('uname');if(un)S.name=un.value.trim();S.g=x;S.start=keyOf(appNow());dirty=true}
  else if(a==='savename'){const un=document.getElementById('uname');S.name=un?un.value.trim():'';dirty=true}
  else if(a==='night'){night=!isNight();try{localStorage.setItem('faseela-night',night?'1':'0')}catch(e){}}
- else if(a==='view'){view=x;open=null;authMsg='';}
- else if(a==='open')open=x||null;
+ else if(a==='view'){
+  if(x!=='home'&&view==='home'&&!open)savedScroll=window.scrollY;
+  view=x;open=null;authMsg='';
+  if(x!=='home'){history.pushState({view,open},'');navDepth++;}
+  else if(navDepth>0){navDepth=0;history.replaceState({view:'home',open:null},'');}
+ }
+ else if(a==='open'){
+  if(x&&!open&&view==='home')savedScroll=window.scrollY;
+  open=x||null;
+  if(open){history.pushState({view,open},'');navDepth++;}
+  else if(navDepth>0){navDepth=0;history.replaceState({view,open:null},'');}
+ }
  else if(a==='day'){yest=x==='1';}
  else if(a==='all')all=!all;
  else if(a==='demo'){demo=x?{count:+x,state:y,health:1,deeds:{birr:8,sadaqa:5,study:3,home:2}}:null;view='home';scrollTo(0,0)}
@@ -358,7 +368,16 @@ document.getElementById('app').addEventListener('click',async e=>{
    d.t['z_'+open]=zdone(d,open)}
   if(S.start&&curKey()<S.start&&done(d))S.start=curKey();
  }
- if(dirty)save();render();if(top)scrollTo(0,0);
+ if(dirty)save();render();
+ if(entering)scrollTo(0,0);
+ else if(leaving&&view==='home'&&!open)requestAnimationFrame(()=>scrollTo(0,savedScroll));
+});
+window.addEventListener('popstate',()=>{
+ if(open||view!=='home'){
+  open=null;view='home';authMsg='';navDepth=0;
+  render();
+  requestAnimationFrame(()=>scrollTo(0,savedScroll));
+ }
 });
 document.getElementById('app').addEventListener('keydown',e=>{
  if(e.key!=='Enter')return;
@@ -366,6 +385,7 @@ document.getElementById('app').addEventListener('keydown',e=>{
  else if(e.target.id==='uname'){const b=document.querySelector('[data-a="savename"]');if(b)b.click();}
  else if(e.target.id==='em'||e.target.id==='pw'){const b=document.querySelector('[data-a="authdo"]');if(b)b.click();}
 });
+try{history.replaceState({view:'home',open:null},'');}catch(e){}
 render();
 initCloud();
 </script>
