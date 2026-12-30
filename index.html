@@ -23,8 +23,8 @@
 :root{--sky1:#9fdcf5;--sky2:#e9fbf3;--card:#ffffffee;--ink:#12414a;--soft:#5b7f83;--green:#2e9e68;--sea:#1479a8;--line:#cfe9e2}
 body.night{--sky1:#0b1d3a;--sky2:#12414f;--card:#132f45ee;--ink:#eef9ff;--soft:#a9c8d6;--green:#4cc98c;--sea:#63c3ea;--line:#2a5266}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 60%);color:var(--ink);font:16px/1.7 Tajawal,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("./trees/bg-day.webp") center/cover no-repeat;opacity:.34;pointer-events:none;transition:opacity .4s ease}
-body.night::before{background-image:url("./trees/bg-night.webp");opacity:.42}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("./bg-day.webp") center/cover no-repeat;opacity:.34;pointer-events:none;transition:opacity .4s ease}
+body.night::before{background-image:url("./bg-night.webp");opacity:.42}
 main{max-width:520px;margin:auto;padding:14px}h1,h2,h3{font-family:Amiri,serif;margin:0 0 6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
@@ -307,15 +307,15 @@ const TREE_STAGES=[
  [70,'tree-7.webp','إزهار كامل']
 ];
 function treeSrc(st){
- if(st.state==='wilt')return'./trees/tree-wilt.webp';
- if(st.state==='pale')return'./trees/tree-pale.webp';
- let src='./trees/tree-1.webp';
- for(const t of TREE_STAGES)if(st.count>=t[0])src='./trees/'+t[1];
+ if(st.state==='wilt')return'./tree-wilt.webp';
+ if(st.state==='pale')return'./tree-pale.webp';
+ let src='./tree-1.webp';
+ for(const t of TREE_STAGES)if(st.count>=t[0])src='./'+t[1];
  return src;
 }
 const FL_IMG={birr:'fl-birr.webp',sadaqa:'fl-sadaqa.webp',study:'fl-study.webp',home:'fl-home.webp'};
 const FL_CUST=['fl-c0.webp','fl-c1.webp','fl-c2.webp'];
-const assetSrc=n=>'./trees/'+n;
+const assetSrc=n=>'./'+n;
 const flIcon=id=>{const n=FL_IMG[id]||FL_CUST[Math.max(0,S.custom.findIndex(c=>c.id===id))%3];return`<img src="${assetSrc(n)}" class="fl-ico" alt="" loading="lazy">`;};
 const FL_POS={
  0:[[42,68],[57,66],[49,73],[38,74],[61,72],[46,62],[54,62]],
