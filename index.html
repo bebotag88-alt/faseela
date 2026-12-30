@@ -49,7 +49,7 @@ let S={g:'',days:{},custom:[],start:'',updatedAt:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 
 const hasCloud=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId);
-let fbAuth=null,fbDb=null,user=null,syncMsg='',authMsg='',authMode='login',syncTimer=null,installPrompt=null;
+let fbAuth=null,fbDb=null,user=null,syncMsg='',authMsg='',authMode='login',syncTimer=null,installPrompt=null,pulling=false;
 
 const save=()=>{
   S.updatedAt=Date.now();
@@ -80,17 +80,34 @@ async function initCloud(){
     fbAuth.onAuthStateChanged(async u=>{
       user=u||null;
       if(user){
+        pulling=true;
         syncMsg='جارٍ المزامنة...';
         render();
         await pullCloud();
+        pulling=false;
+        if(view==='auth'){view='home';authMsg='';}
+        render();
       }else{
+        pulling=false;
         syncMsg='';
         render();
       }
     });
   }catch(e){
-    authMsg='تعذّر الاتصال بخدمة الحسابات الآن. تأكدي من الإنترنت أو إعدادات Firebase.';
+    authMsg='تعذّر الاتصال بخدمة الحسابات الآن. تأكد من الإنترنت أو إعدادات Firebase.';
+    render();
   }
+}
+
+function mergeDays(localDays,remoteDays,remoteNewer){
+  const merged={};
+  const keys=new Set([...Object.keys(localDays||{}),...Object.keys(remoteDays||{})]);
+  keys.forEach(k=>{
+    const l=localDays&&localDays[k],r=remoteDays&&remoteDays[k];
+    if(l&&r)merged[k]=remoteNewer?r:l;
+    else merged[k]=r||l;
+  });
+  return merged;
 }
 
 async function pullCloud(){
@@ -101,13 +118,27 @@ async function pullCloud(){
       const R=doc.data()||{};
       const localHas=!!S.g||Object.keys(S.days||{}).length>0;
       const remoteHas=!!R.g||Object.keys(R.days||{}).length>0;
-      if(remoteHas&&(!localHas||(R.updatedAt||0)>=(S.updatedAt||0))){
+      if(remoteHas&&!localHas){
         S=Object.assign({g:'',days:{},custom:[],start:'',updatedAt:0},R);
         try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
       }else if(localHas&&!remoteHas){
         await pushCloud();
-      }else if(localHas&&remoteHas&&(S.updatedAt||0)>(R.updatedAt||0)){
-        await pushCloud();
+      }else if(localHas&&remoteHas){
+        const remoteNewer=(R.updatedAt||0)>=(S.updatedAt||0);
+        const primary=remoteNewer?R:S;
+        const mergedDays=mergeDays(S.days,R.days,remoteNewer);
+        const starts=[S.start,R.start].filter(Boolean).sort();
+        S={
+          g:primary.g||S.g||R.g||'',
+          days:mergedDays,
+          custom:Array.isArray(primary.custom)?primary.custom:[],
+          start:starts[0]||'',
+          updatedAt:Math.max(S.updatedAt||0,R.updatedAt||0)
+        };
+        try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+        if(Object.keys(mergedDays).length>Object.keys(R.days||{}).length||!remoteNewer){
+          await pushCloud();
+        }
       }
     }else if(S.g||Object.keys(S.days||{}).length>0){
       await pushCloud();
@@ -126,6 +157,7 @@ async function pushCloud(){
     syncMsg='متزامن ✓';
   }catch(e){
     syncMsg='محفوظ محليًا (لا يوجد اتصال)';
+    render();
   }
 }
 
@@ -133,10 +165,10 @@ function fbErr(err){
   const c=(err&&err.code)||'';
   if(c.includes('invalid-email'))return'الإيميل غير صحيح.';
   if(c.includes('user-not-found')||c.includes('invalid-credential')||c.includes('wrong-password'))return'الإيميل أو كلمة المرور غير صحيحة.';
-  if(c.includes('email-already-in-use'))return'هذا الإيميل مسجّل بالفعل، اختاري «تسجيل دخول».';
+  if(c.includes('email-already-in-use'))return'هذا الإيميل مسجّل بالفعل، اختر «تسجيل دخول».';
   if(c.includes('weak-password'))return'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
-  if(c.includes('network'))return'تحققي من اتصال الإنترنت.';
-  return'حدث خطأ: '+(err&&err.message?err.message:'حاولي مرة أخرى');
+  if(c.includes('network'))return'تحقق من اتصال الإنترنت.';
+  return'حدث خطأ: '+(err&&err.message?err.message:'حاول مرة أخرى');
 }
 
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;render()});
@@ -145,6 +177,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
 }
 
 let view='home',all=false,yest=false,open=null,demo=null,night=null,wipe=false;
+try{const _n=localStorage.getItem('faseela-night');if(_n==='1')night=true;else if(_n==='0')night=false;}catch(e){}
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const appNow=()=>new Date(Date.now()-4*36e5);
 const curKey=()=>{const d=appNow();if(yest)d.setDate(d.getDate()-1);return keyOf(d)};
@@ -167,7 +200,7 @@ const SU=[['s_fajr','ركعتا سنة الفجر',0,'خير من الدنيا �
 const DEEDS=[['birr','بر الوالدين','#e5484d'],['sadaqa','صدقة (ولو ابتسامة)','#f5b700'],['study','المذاكرة بنية','#8e5bd9'],['home','مساعدة في البيت','#ff8a3d']];
 const CC=['#ff5fa2','#12b5b0','#5b6cff'];
 
-const done=d=>Object.values(d.p).some(Boolean)||Object.values(d.t).some(Boolean)||d.q>0;
+const done=d=>Object.values(d.p).some(Boolean)||Object.values(d.t).some(Boolean)||d.q>0||Object.values(d.c||{}).some(a=>Array.isArray(a)&&a.some(v=>v>0));
 const zdone=(d,k)=>{const c=d.c[k]||[];if(d.read&&d.read[k])return true;return k==='aam'?c.reduce((a,b)=>a+(b||0),0)>=10:Z[k][1].every((z,i)=>(c[i]||0)>=z[1])};
 function level(d){
  if(!done(d))return['يومك في أوله','خطوة صغيرة تكفي لنبدأ 🤍'];
@@ -205,7 +238,7 @@ function tree(st){
 const isNight=()=>night??(new Date().getHours()>=18||new Date().getHours()<5);
 const btn=(a,label,on,cls='')=>`<button data-a="${a}" class="${on?'on':''} ${cls}" aria-pressed="${!!on}">${label}</button>`;
 const row=(title,ctrl,sub)=>`<div class="row"><span>${title}${sub?`<br><small>${sub}</small>`:''}</span><span class="btns">${ctrl}</span></div>`;
-const zrow=(d,k)=>row(Z[k][0],btn('open:'+k,zdone(d,k)?'تمّت ✓':'افتح العدّاد',zdone(d,k)));
+const zrow=(d,k)=>row(Z[k][0],btn('open:'+k,zdone(d,k)?'تمّت ✓':'افتح العدّاد',zdone(d,k)),k==='aam'?'١٠ تسبيحات على الأقل لإتمام الورد':'');
 const tick=(d,id,t,sub)=>row(t,btn('t:'+id,d.t[id]?'✓ تم':'لم يتم بعد',d.t[id]),sub);
 
 function render(){
@@ -224,6 +257,7 @@ function render(){
   }
   A.innerHTML=head+body;return;
  }
+ if(pulling){A.innerHTML=head+`<div class="card"><h2>جارٍ تحميل بياناتك...</h2><p><small>لحظات ويظهر تقدمك المحفوظ في حسابك.</small></p></div>`;return}
  if(!S.g){A.innerHTML=head+`<div class="card"><h2>السلام عليكم ورحمة الله وبركاته</h2><p style="font:20px/2 Amiri,serif">«إن قامت الساعة وبيد أحدكم فسيلة، فإن استطاع ألا يقوم حتى يغرسها فليغرسها»</p><p>لهذا سمّيناها فسيلة: ابدأ مهما كان. فسيلتك تبدأ صغيرة، وكلما التزمت كبرت وأزهرت، وإن ذبلت فاسقِها من جديد.</p><p><small>نحن نتابع العادة، ولا نقيّم الشخص ولا العبادة.</small></p><div class="btns">${btn('g:m','أنا شاب',0,'main')}${btn('g:f','أنا فتاة',0,'main')}</div></div><p><small>${hasCloud?(user?'تقدمك محفوظ في حسابك: '+esc(user.email):'سجّل بإيميلك من زر ☁️ لحفظ تقدمك على كل أجهزتك.'):'تقدمك محفوظ في هذا المتصفح فقط.'}</small></p>`;return}
  if(open){const d=day(),c=d.c[open]||[];
   A.innerHTML=head+`<div class="card"><h2>${Z[open][0]}</h2><div class="btns">${btn('open:','رجوع')}${open!=='aam'?btn('read',d.read&&d.read[open]?'✓ تم التسجيل':'قرأت',d.read&&d.read[open]):''}</div></div>`+Z[open][1].map((z,i)=>`<div class="card zikr"><p>${z[0]}</p>${z[2]?`<small>${z[2]}</small><br>`:''}${btn('c:'+i,(c[i]||0)+(z[1]?' / '+z[1]:'')+' — اضغط للعدّ',z[1]&&(c[i]||0)>=z[1])} ${btn('z:'+i,'تصفير')}</div>`).join('');return}
@@ -238,7 +272,7 @@ function render(){
  <div class="btns" style="margin-bottom:10px">${btn('day:0','اليوم',!yest)}${btn('day:1','أمس',yest)}${btn('all',all?'وقتي الحالي فقط':'كل صلوات اليوم',all)}${f?btn('pause','إيقاف الصلاة والصيام<span style="display:block;font-size:12px;opacity:.8">(عُذر شرعي)</span>',d.pause):btn('sick','أنا تعبان<span style="display:block;font-size:12px;opacity:.8">(صلاة دون اختيار المكان)</span>',d.sick)}</div>`;
  const names=['الصباح','الظهر والعصر','المغرب والعشاء'];
  (all||yest?[0,1,2]:[slot]).forEach(s=>{let b='';
-  if(!paused){PR.filter(p=>p[2]===s).forEach(p=>b+=row('<b>صلاة '+p[1]+'</b>',f||d.sick?btn('p:'+p[0]+':done',d.p[p[0]]?'✓ صليت':'لم أصلِّ بعد',d.p[p[0]]):btn('p:'+p[0]+':mosque','في المسجد',d.p[p[0]]==='mosque')+btn('p:'+p[0]+':home','في البيت',d.p[p[0]]==='home')));
+  if(!paused){PR.filter(p=>p[2]===s).forEach(p=>b+=row('<b>صلاة '+p[1]+'</b>',f||d.sick?btn('p:'+p[0]+':done',d.p[p[0]]?'✓ صليت':'لم أصلِّ بعد',d.p[p[0]]):(d.p[p[0]]==='done'?btn('p:'+p[0]+':done','✓ صليت (بعذر تعب)',true):'')+btn('p:'+p[0]+':mosque','في المسجد',d.p[p[0]]==='mosque')+btn('p:'+p[0]+':home','في البيت',d.p[p[0]]==='home')));
    SU.filter(x=>x[2]===s).forEach(x=>b+=tick(d,x[0],x[1],x[3]));b+=zrow(d,'salah')}
   if(s===0)b+=zrow(d,'sabah');if(s===1&&(all||hr>=15))b+=zrow(d,'masaa');if(s===2)b+=zrow(d,'masaa')+zrow(d,'nawm');
   h+=`<div class="card"><h3>${names[s]}</h3>${b}</div>`});
@@ -254,14 +288,14 @@ document.getElementById('app').addEventListener('click',async e=>{
  if(a==='install'&&installPrompt){installPrompt.prompt();installPrompt=null;render();return}
  if(a==='authmode'){authMode=x;authMsg='';render();return}
  if(a==='sync'){syncMsg='جارٍ المزامنة...';render();await pullCloud();return}
- if(a==='logout'){if(fbAuth)await fbAuth.signOut();authMsg='';view='home';render();return}
+ if(a==='logout'){clearTimeout(syncTimer);if(fbAuth)await fbAuth.signOut();S={g:'',days:{},custom:[],start:'',updatedAt:0};try{localStorage.removeItem(KEY)}catch(e){}authMsg='';syncMsg='';view='home';render();return}
  if(a==='authgoogle'){
   if(!fbAuth){authMsg='المزامنة غير مهيأة بعد.';render();return}
   authMsg='جارٍ فتح حساب Google...';render();
   try{
    const prov=new firebase.auth.GoogleAuthProvider();
    await fbAuth.signInWithPopup(prov);
-   authMsg='';view='home';
+   authMsg='';
   }catch(err){
    if(err&&err.code==='auth/popup-blocked'){
     try{await fbAuth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}catch(e2){authMsg=fbErr(e2)}
@@ -273,29 +307,30 @@ document.getElementById('app').addEventListener('click',async e=>{
   if(!fbAuth){authMsg='المزامنة غير مهيأة بعد.';render();return}
   const em=(document.getElementById('em')||{}).value?.trim()||'';
   const pw=(document.getElementById('pw')||{}).value||'';
-  if(!em){authMsg='اكتبي البريد الإلكتروني.';render();return}
+  if(!em){authMsg='أدخل البريد الإلكتروني.';render();return}
   if(authMode!=='reset'&&pw.length<6){authMsg='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';render();return}
   authMsg='جارٍ التنفيذ...';render();
   try{
    if(authMode==='login')await fbAuth.signInWithEmailAndPassword(em,pw);
    else if(authMode==='signup')await fbAuth.createUserWithEmailAndPassword(em,pw);
    else{await fbAuth.sendPasswordResetEmail(em);authMsg='تم إرسال رابط استعادة كلمة المرور إلى إيميلك.';render();return}
-   authMsg='';view='home';
+   authMsg='';
   }catch(err){authMsg=fbErr(err)}
   render();return;
  }
- if(a==='g'){S.g=x;S.start=keyOf(appNow())}
- else if(a==='night')night=!isNight();
+ let dirty=false;
+ if(a==='g'){S.g=x;S.start=keyOf(appNow());dirty=true}
+ else if(a==='night'){night=!isNight();try{localStorage.setItem('faseela-night',night?'1':'0')}catch(e){}}
  else if(a==='view'){view=x;open=null;authMsg='';}
  else if(a==='open')open=x||null;
- else if(a==='day'){yest=x==='1';if(yest&&curKey()<S.start)S.start=curKey()}
+ else if(a==='day'){yest=x==='1';}
  else if(a==='all')all=!all;
  else if(a==='demo'){demo=x?{count:+x,state:y,health:1,deeds:{birr:8,sadaqa:5,study:3,home:2}}:null;view='home';scrollTo(0,0)}
  else if(a==='askwipe')wipe=true;else if(a==='nowipe')wipe=false;
- else if(a==='wipe'){S={g:'',days:{},custom:[],start:'',updatedAt:Date.now()};wipe=false;view='home';try{localStorage.removeItem(KEY)}catch(e){}if(user&&fbDb)fbDb.collection('users').doc(user.uid).delete().catch(()=>{});render();return}
- else if(a==='add'){const v=document.getElementById('new').value.trim();if(v&&S.custom.length<3)S.custom.push({id:'u'+Date.now(),n:v})}
- else if(a==='del')S.custom.splice(+x,1);
- else{const d=day();
+ else if(a==='wipe'){clearTimeout(syncTimer);S={g:'',days:{},custom:[],start:'',updatedAt:Date.now()};wipe=false;view='home';try{localStorage.removeItem(KEY)}catch(e){}if(user&&fbDb)fbDb.collection('users').doc(user.uid).delete().catch(()=>{});render();return}
+ else if(a==='add'){const v=document.getElementById('new').value.trim();if(v&&S.custom.length<3){S.custom.push({id:'u'+Date.now(),n:v});dirty=true}}
+ else if(a==='del'){S.custom.splice(+x,1);dirty=true}
+ else{const d=day();dirty=true;
   if(a==='p')d.p[x]=d.p[x]===y?'':y;
   if(a==='t')d.t[x]=!d.t[x];
   if(a==='read'){(d.read=d.read||{})[open]=!d.read[open];d.t['z_'+open]=zdone(d,open)}
@@ -304,8 +339,15 @@ document.getElementById('app').addEventListener('click',async e=>{
   if(a==='pause')d.pause=!d.pause;
   if(a==='sick')d.sick=!d.sick;
   if(a==='c'||a==='z'){const c=d.c[open]||(d.c[open]=[]);const max=Z[open][1][+x][1];c[x]=a==='z'?0:max?Math.min(max,(c[x]||0)+1):(c[x]||0)+1;
-   d.t['z_'+open]=zdone(d,open)}}
- save();render();if(top)scrollTo(0,0);
+   d.t['z_'+open]=zdone(d,open)}
+  if(S.start&&curKey()<S.start&&done(d))S.start=curKey();
+ }
+ if(dirty)save();render();if(top)scrollTo(0,0);
+});
+document.getElementById('app').addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;
+ if(e.target.id==='new'){const b=document.querySelector('[data-a="add"]');if(b)b.click();}
+ else if(e.target.id==='em'||e.target.id==='pw'){const b=document.querySelector('[data-a="authdo"]');if(b)b.click();}
 });
 render();
 initCloud();
