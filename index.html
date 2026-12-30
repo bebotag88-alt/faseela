@@ -13,11 +13,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:title" content="فسيلة">
+<meta property="og:description" content="متتبع عادات إسلامي بعدّاد أذكار وشجرة تنمو بالتزامك">
+<meta property="og:image" content="cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="cover.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap">
 <style>
 :root{--sky1:#9fdcf5;--sky2:#e9fbf3;--card:#ffffffee;--ink:#12414a;--soft:#5b7f83;--green:#2e9e68;--sea:#1479a8;--line:#cfe9e2}
 body.night{--sky1:#0b1d3a;--sky2:#12414f;--card:#132f45ee;--ink:#eef9ff;--soft:#a9c8d6;--green:#4cc98c;--sea:#63c3ea;--line:#2a5266}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2) 60%);color:var(--ink);font:16px/1.7 Tajawal,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url("./trees/bg-day.webp") center/cover no-repeat;opacity:.34;pointer-events:none;transition:opacity .4s ease}
+body.night::before{background-image:url("./trees/bg-night.webp");opacity:.42}
 main{max-width:520px;margin:auto;padding:14px}h1,h2,h3{font-family:Amiri,serif;margin:0 0 6px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
@@ -26,6 +33,37 @@ button.on{background:var(--green);border-color:var(--green);color:#fff}button.ma
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:7px 0;border-bottom:1px dashed var(--line)}.row:last-child{border:0}
 .btns{display:flex;gap:6px;flex-wrap:wrap}small{color:var(--soft)}svg{display:block;width:100%;height:auto}
 .zikr p{font:19px/2.1 Amiri,serif;margin:4px 0}.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.tree-scene{position:relative;width:100%;aspect-ratio:1/1;max-width:300px;margin:0 auto;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 82% 17%,rgba(255,216,92,.45) 0,rgba(255,216,92,.14) 11%,transparent 28%)}
+body.night .tree-scene{background:radial-gradient(circle at 82% 17%,rgba(244,241,208,.4) 0,rgba(244,241,208,.1) 10%,transparent 26%)}
+.tree-orb{position:absolute;top:12%;right:12%;width:34px;height:34px;border-radius:50%;background:#ffd85c;box-shadow:0 0 22px rgba(255,216,92,.7);pointer-events:none}
+body.night .tree-orb{background:#f4f1d0;box-shadow:0 0 16px rgba(244,241,208,.55)}
+.tree-ground{position:absolute;left:-12%;right:-12%;bottom:-8px;height:19%;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#78c98a,#4faa68);pointer-events:none}
+body.night .tree-ground{background:linear-gradient(#295e4c,#1b4238)}
+.tree-wrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3%;pointer-events:none}
+.tree-img{width:96%;height:96%;object-fit:contain;object-position:bottom center;transform-origin:bottom center;animation:treeGrow .65s ease-out both,treeSway 6.5s ease-in-out .65s infinite;filter:drop-shadow(0 6px 10px rgba(18,65,74,.12))}
+.tree-img.wilt{animation:treeGrow .65s ease-out both,treeSway 11s ease-in-out .65s infinite}
+.tree-img.mini{animation:none;filter:none;width:100%;height:100%}
+.tree-scene.mini{max-width:none;border-radius:12px}
+.tree-scene.mini .tree-orb{width:14px;height:14px}
+.mini-btn{display:block;width:100%;padding:6px 4px;border-radius:14px;border:1px solid var(--line);background:transparent;text-align:center;cursor:pointer}
+.log-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;margin-bottom:6px;border:1px solid var(--line);font-size:14px}
+.log-row.miss{border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.08);color:#c6373c}
+body.night .log-row.miss{color:#ff8f93;background:rgba(229,72,77,.16)}
+.log-tag{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+@keyframes treeGrow{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes treeSway{0%,100%{transform:rotate(-.55deg) scaleY(1)}50%{transform:rotate(.55deg) scaleY(1.008)}}
+.fl-layer,.petal-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fl-dot{position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 4px rgba(18,65,74,.18));animation:flPop .55s ease-out both,flBreathe 5.5s ease-in-out .55s infinite}
+@keyframes flPop{from{opacity:0;transform:translate(-50%,-50%) scale(.35) rotate(-18deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}}
+@keyframes flBreathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+.petal{position:absolute;top:-10%;opacity:0;animation:petalDrift linear infinite}
+@keyframes petalDrift{
+ 0%{transform:translate(0,0) rotate(0deg);opacity:0}
+ 10%{opacity:.82}
+ 85%{opacity:.78}
+ 100%{transform:translate(var(--dx,28px),118%) rotate(var(--rot,220deg));opacity:0}
+}
+.fl-ico{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-left:3px;display:inline-block}
 </style>
 </head>
 <body>
@@ -55,8 +93,9 @@ const save=()=>{
   S.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(user&&fbDb){
+    dirtyCloud=true;
     clearTimeout(syncTimer);
-    syncTimer=setTimeout(()=>pushCloud(),600);
+    syncTimer=setTimeout(()=>{dirtyCloud=false;pushCloud();},600);
   }
 };
 
@@ -177,7 +216,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 
-let view='home',all=false,yest=false,open=null,demo=null,night=null,wipe=false,savedScroll=0,navDepth=0;
+let view='home',all=false,yest=false,open=null,demo=null,demoFrom='home',night=null,wipe=false,savedScroll=0,savedGardenScroll=0,navDepth=0,logAll=false,nameSaved=false,dirtyCloud=false;
 try{const _n=localStorage.getItem('faseela-night');if(_n==='1')night=true;else if(_n==='0')night=false;}catch(e){}
 const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const appNow=()=>new Date(Date.now()-4*36e5);
@@ -223,8 +262,32 @@ function level(d){
  if(!paused&&!PR.every(p=>d.p[p[0]]))return['يوم خفيف','ما زال في اليوم خير. ابدأ بما تيسّر'];
  const n=SU.filter(s=>d.t[s[0]]).length+(d.q?1:0)+Object.keys(Z).filter(k=>k!=='salah'&&zdone(d,k)).length+(PR.some(p=>zdone(d,'salah_'+p[0]))||zdone(d,'salah')?1:0);
  const mosque=PR.filter(p=>d.p[p[0]]==='mosque').length;
- if(mosque>=3||n>=8||d.q===3||d.t.fast||d.t.ramadan)return['يوم المسلم المجتهد','ما شاء الله! تقبّل الله ورفع قدرك'];
+ if(mosque>=3||(paused?n>=3:n>=8)||d.q===3||d.t.fast||d.t.ramadan)return['يوم المسلم المجتهد','ما شاء الله! تقبّل الله ورفع قدرك'];
  return['يوم المسلم العادي','تقرّبٌ طيب إلى الله، زادك الله من فضله'];
+}
+function dayLogHtml(){
+ if(!S.start)return'<p><small>يبدأ تتبع الأيام بمجرد تسجيل أول يوم لك.</small></p>';
+ const rows=[],d=new Date(S.start+'T12:00'),end=keyOf(appNow());
+ for(;keyOf(d)<=end;d.setDate(d.getDate()+1)){
+  const k=keyOf(d),x=S.days[k];
+  if(x&&done(x)){
+   const lv=level(x)[0];
+   const col=lv==='يوم المسلم المجتهد'?'#2e9e68':lv==='يوم المسلم العادي'?'#1479a8':'#d99a00';
+   const lbl=lv==='يوم المسلم المجتهد'?'مجتهد':lv==='يوم المسلم العادي'?'عادي':'خفيف';
+   rows.push({k,miss:false,lbl,col});
+  }else if(x&&(x.pause||x.ex)){
+   rows.push({k,miss:false,lbl:'عُذر / توقف',col:'#7b8f96'});
+  }else if(k!==end){
+   rows.push({k,miss:true,lbl:'لم يُسجَّل',col:'#e5484d'});
+  }else{
+   rows.push({k,miss:false,lbl:'اليوم (لم يكتمل بعد)',col:'#5b7f83'});
+  }
+ }
+ rows.reverse();
+ const shown=logAll?rows:rows.slice(0,14);
+ const items=shown.map(r=>`<div class="log-row${r.miss?' miss':''}"><span><b>${r.k}</b>${r.k===end?' <small>(اليوم)</small>':''}</span><span class="log-tag" style="background:${r.col}">${r.lbl}</span></div>`).join('');
+ const more=rows.length>14?`<div style="text-align:center;margin-top:6px">${btn('logall',logAll?'عرض أقل':'عرض كل الأيام ('+rows.length+')')}</div>`:'';
+ return items+more;
 }
 function status(){
  let gap=0,health=1,count=0,deeds={};
@@ -234,21 +297,62 @@ function status(){
    else if(!(x&&(x.ex||x.pause))&&keyOf(d)!==end){gap++;if(gap>=7)health=.15}}}
  return{count,health,state:gap>=7?'wilt':gap>=2?'pale':'ok',deeds};
 }
-function tree(st){
- const stage=Math.min(4,Math.floor(st.count/14)),g=Math.min(1,st.count/56),w=st.state==='wilt';
- const leaf=w?'#a98f5e':st.state==='pale'?'#a9c6a0':st.health<.6?'#8fbf6a':'#2fa866';
- const h=40+g*85+Math.min(st.count,8)*2,top=190-h,r=14+g*38;
- let s=`<svg viewBox="0 -25 300 245" role="img" aria-label="شجرتك"><circle cx="250" cy="36" r="20" fill="${isNight()?'#f4f1d0':'#ffd85c'}"/><ellipse cx="150" cy="205" rx="160" ry="30" fill="#5cbf7a"/><ellipse cx="150" cy="191" rx="48" ry="10" fill="#8a5a3b"/><path d="M150 192 Q${w?170:145} ${190-h/2} ${w?180:150} ${w?top+25:top}" stroke="${stage>1?'#8a5a3b':'#3f8f55'}" stroke-width="${4+g*10}" fill="none" stroke-linecap="round"/>`;
- const cx=w?180:150,cy=w?top+28:top;
- const pos=stage<1?[[-13,8],[13,0]]:[[0,-.5],[-1,.1],[1,.1],[-.6,.8],[.6,.8],[0,.3]].map(p=>[p[0]*r,p[1]*r]);
- pos.forEach(p=>s+=`<ellipse cx="${cx+p[0]}" cy="${cy+p[1]+(w?10:0)}" rx="${stage<1?12:r*.8}" ry="${stage<1?7:r*.65}" fill="${leaf}" opacity=".92"/>`);
- const flower=(x,y,c,z)=>{let f='';for(let a=0;a<5;a++)f+=`<circle cx="${x+Math.cos(a*1.257)*z}" cy="${y+Math.sin(a*1.257)*z}" r="${z*.8}" fill="${c}"/>`;return f+`<circle cx="${x}" cy="${y}" r="${z*.6}" fill="#ffe27a"/>`};
- if(!w){
-  const n=[0,0,1,6,14][stage];
-  for(let i=0;i<n;i++){const a=i*2.4,d=stage===2?0:r*1.1*Math.sqrt((i+1)/n);s+=flower(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.75-(stage===2?r:0),'#fff',4+stage*.5)}
-  [...DEEDS.map(d=>[d[0],d[2]]),...S.custom.map((c,i)=>[c.id,CC[i%3]])].forEach((d,i)=>{const k=st.deeds[d[0]];if(k){const a=i*1.1+.5;s+=flower(cx+Math.cos(a)*r*1.15,cy+Math.sin(a)*r*.9+6,d[1],Math.min(8,2.5+k*.4))}});
- }
- return s+'</svg>';
+const TREE_STAGES=[
+ [0,'tree-1.webp','الفسيلة'],
+ [7,'tree-2.webp','شتلة تنمو'],
+ [14,'tree-3.webp','شجرة خضراء'],
+ [28,'tree-4.webp','شجرة مورقة'],
+ [42,'tree-5.webp','بداية التزهير'],
+ [56,'tree-6.webp','شجرة مزهرة'],
+ [70,'tree-7.webp','إزهار كامل']
+];
+function treeSrc(st){
+ if(st.state==='wilt')return'./trees/tree-wilt.webp';
+ if(st.state==='pale')return'./trees/tree-pale.webp';
+ let src='./trees/tree-1.webp';
+ for(const t of TREE_STAGES)if(st.count>=t[0])src='./trees/'+t[1];
+ return src;
+}
+const FL_IMG={birr:'fl-birr.webp',sadaqa:'fl-sadaqa.webp',study:'fl-study.webp',home:'fl-home.webp'};
+const FL_CUST=['fl-c0.webp','fl-c1.webp','fl-c2.webp'];
+const assetSrc=n=>'./trees/'+n;
+const flIcon=id=>{const n=FL_IMG[id]||FL_CUST[Math.max(0,S.custom.findIndex(c=>c.id===id))%3];return`<img src="${assetSrc(n)}" class="fl-ico" alt="" loading="lazy">`;};
+const FL_POS={
+ 0:[[42,68],[57,66],[49,73],[38,74],[61,72],[46,62],[54,62]],
+ 1:[[43,53],[57,54],[39,61],[60,61],[49,47],[46,66],[55,66]],
+ 2:[[34,42],[64,41],[49,31],[27,54],[72,53],[42,52],[58,51]]
+};
+function flowersHtml(st,todayT){
+ if(!todayT||st.state==='wilt')return'';
+ const list=[
+  ...DEEDS.map(d=>[d[0],FL_IMG[d[0]]]),
+  ...S.custom.map((c,i)=>[c.id,FL_CUST[i%3]])
+ ].filter(x=>todayT[x[0]]);
+ if(!list.length)return'';
+ const tier=st.count<7?0:st.count<14?1:2;
+ const size=tier===0?20:tier===1?24:31;
+ const spots=FL_POS[tier];
+ return`<div class="fl-layer">${list.map((it,i)=>{
+  const[px,py]=spots[i%spots.length];
+  return`<img src="${assetSrc(it[1])}" class="fl-dot" alt="" style="left:${px}%;top:${py}%;width:${size}px;height:${size}px;animation-delay:${i*.08}s">`;
+ }).join('')}</div>`;
+}
+function petalsHtml(st){
+ if(st.state!=='ok'||st.count<42)return'';
+ const cfg=[
+  ['petal-1.webp',24,0,11,26,210,16],
+  ['petal-2.webp',56,2.4,13,-24,-190,14],
+  ['petal-1.webp',74,4.8,10.5,18,240,15],
+  ['petal-2.webp',38,6.5,12.5,30,-220,13],
+  ['petal-1.webp',63,8.7,14,-18,170,14]
+ ];
+ return`<div class="petal-layer">${cfg.map(p=>`<img src="${assetSrc(p[0])}" class="petal" alt="" style="left:${p[1]}%;width:${p[6]}px;height:${p[6]}px;animation-delay:${p[2]}s;animation-duration:${p[3]}s;--dx:${p[4]}px;--rot:${p[5]}deg">`).join('')}</div>`;
+}
+function tree(st,mini=false,todayT=null){
+ const src=treeSrc(st);
+ const cls='tree-img'+(mini?' mini':'')+(st.state==='wilt'||st.state==='pale'?' wilt':'');
+ const extra=mini?'':flowersHtml(st,todayT)+petalsHtml(st);
+ return`<div class="tree-scene${mini?' mini':''}" role="img" aria-label="شجرتك"><div class="tree-orb"></div><div class="tree-ground"></div><div class="tree-wrap"><img src="${src}" class="${cls}" alt="شجرتك" loading="eager" decoding="async"></div>${extra}</div>`;
 }
 const isNight=()=>night??(new Date().getHours()>=18||new Date().getHours()<5);
 const btn=(a,label,on,cls='')=>`<button data-a="${a}" class="${on?'on':''} ${cls}" aria-pressed="${!!on}">${label}</button>`;
@@ -273,17 +377,18 @@ function render(){
   A.innerHTML=head+body;return;
  }
  if(pulling){A.innerHTML=head+`<div class="card"><h2>جارٍ تحميل بياناتك...</h2><p><small>لحظات ويظهر تقدمك المحفوظ في حسابك.</small></p></div>`;return}
- if(!S.g){A.innerHTML=head+`<div class="card"><h2>السلام عليكم ورحمة الله وبركاته</h2><p style="font:20px/2 Amiri,serif">«إن قامت الساعة وبيد أحدكم فسيلة، فإن استطاع ألا يقوم حتى يغرسها فليغرسها»</p><p>لهذا سمّيناها فسيلة: ابدأ مهما كان. فسيلتك تبدأ صغيرة، وكلما التزمت كبرت وأزهرت، وإن ذبلت فاسقِها من جديد.</p><p><small>نحن نتابع العادة، ولا نقيّم الشخص ولا العبادة.</small></p><div class="row"><input id="uname" maxlength="25" placeholder="اسمك (اختياري) — بما تحب أن نناديك؟" value="${esc(S.name||'')}" style="width:100%;text-align:right;cursor:text"></div><div class="btns" style="margin-top:8px">${btn('g:m','أنا شاب',0,'main')}${btn('g:f','أنا فتاة',0,'main')}</div></div><p><small>${hasCloud?(user?'تقدمك محفوظ في حسابك: '+esc(user.email):'سجّل بإيميلك من زر ☁️ لحفظ تقدمك على كل أجهزتك.'):'تقدمك محفوظ في هذا المتصفح فقط.'}</small></p>`;return}
+ if(!S.g){A.innerHTML=head+`<div class="card"><h2>السلام عليكم ورحمة الله وبركاته</h2><p style="font:20px/2 Amiri,serif">«إن قامت الساعة وبيد أحدكم فسيلة، فإن استطاع ألا يقوم حتى يغرسها فليغرسها»</p><p>لهذا سمّيناها فسيلة: ابدأ مهما كان. فسيلتك تبدأ صغيرة، وكلما التزمت كبرت وأزهرت، وإن ذبلت فاسقِها من جديد.</p><p><small>نحن نتابع العادة، ولا نقيّم الشخص ولا العبادة.</small></p><div class="row"><input id="uname" maxlength="25" placeholder="اسمك (اختياري) — بما تحب أن نناديك؟" value="${esc(S.name||'')}" style="width:100%;text-align:right;cursor:text"></div><div class="btns" style="margin-top:8px">${btn('g:m','أنا شاب',0,'main')}${btn('g:f','أنا فتاة',0,'main')}${hasCloud?btn('view:auth','لديّ حساب / دخول بالإيميل ☁️'):''}</div></div><p><small>${hasCloud?(user?'تقدمك محفوظ في حسابك: '+esc(user.email):'سجّل بإيميلك من زر ☁️ لحفظ تقدمك على كل أجهزتك.'):'تقدمك محفوظ في هذا المتصفح فقط.'}</small></p>`;return}
  if(open){const d=day(),c=d.c[open]||[],zdata=getZ(open);
   A.innerHTML=head+`<div class="card"><h2>${zdata[0]}</h2><div class="btns">${btn('open:','رجوع')}${open!=='aam'?btn('read',d.read&&d.read[open]?'✓ تم التسجيل':'قرأت',d.read&&d.read[open]):''}</div></div>`+zdata[1].map((z,i)=>`<div class="card zikr"><p>${z[0]}</p>${z[2]?`<small>${z[2]}</small><br>`:''}${btn('c:'+i,(c[i]||0)+(z[1]?' / '+z[1]:'')+' — اضغط للعدّ',z[1]&&(c[i]||0)>=z[1])} ${btn('z:'+i,'تصفير')}</div>`).join('');return}
  const st=status();
  if(view==='garden'){
-  let h='';for(let i=1;i*14<=st.count;i++)h+=`<div>${tree({count:i*14,health:1,state:'ok',deeds:st.deeds})}<small>المرحلة ${i}</small></div>`;
-  A.innerHTML=head+`<div class="card"><h2>جنينتي</h2>${h?`<div class="minis">${h}</div>`:'<p>تظهر أول صورة لشجرتك بعد ١٤ يومًا من الالتزام.</p>'}</div><div class="card"><h3>اسمي (اختياري)</h3><div class="row"><input id="uname" maxlength="25" placeholder="الاسم الذي تحب أن نناديك به" value="${esc(S.name||'')}" style="flex:1;text-align:right;cursor:text">${btn('savename','حفظ',0,'main')}</div></div><div class="card"><h3>ألوان الورد</h3>${[['','أبيض: ثباتك على العبادة','#9bb'],...DEEDS].map(x=>`<div><span style="color:${x[2]}">✿</span> ${x[1]}</div>`).join('')}</div><div class="card"><h3>للتجربة: شكل الشجرة</h3><div class="btns">${[0,14,28,42,60].map((n,i)=>btn('demo:'+n+':ok','مرحلة '+(i+1))).join('')}${btn('demo:28:pale','باهتة')}${btn('demo:28:wilt','ذابلة')}</div></div><div class="card">${wipe?'<p>ستُمسح كل بياناتك'+(user?' من هذا الجهاز ومن حسابك':' من هذا المتصفح')+'. متأكد؟</p>'+btn('wipe','نعم، امسح')+' '+btn('nowipe','إلغاء'):btn('askwipe','امسح بياناتي')}</div>`;return}
+  let h='';TREE_STAGES.forEach((t,i)=>{if(st.count>=t[0])h+=`<button class="mini-btn" data-a="demo:${t[0]}:ok:garden">${tree({count:t[0],health:1,state:'ok',deeds:st.deeds},true)}<small>${t[2]}</small></button>`});
+  A.innerHTML=head+`<div class="card"><h2>جنينتي</h2>${h?`<div class="minis">${h}</div><p style="text-align:center;margin:8px 0 0"><small>اضغط على أي مرحلة لمعاينتها</small></p>`:'<p>تظهر مراحل شجرتك هنا مع استمرار التزامك.</p>'}</div><div class="card"><h3>مدى الالتزام وسجل الأيام</h3><p style="margin:0 0 8px"><small>إجمالي أيام الالتزام: <b>${st.count}</b> — الأيام الفائتة تظهر باللون الأحمر دون أن يضيع تقدمك.</small></p>${dayLogHtml()}</div><div class="card"><h3>اسمي (اختياري)</h3><div class="row"><input id="uname" maxlength="25" placeholder="الاسم الذي تحب أن نناديك به" value="${esc(S.name||'')}" style="flex:1;text-align:right;cursor:text">${btn('savename',nameSaved?'تم ✓':'حفظ',nameSaved,'main')}</div></div><div class="card"><h3>ألوان الورد اليومي</h3><p style="margin:0 0 6px"><small>تظهر ورود أعمال الخير التي أتممتها اليوم على الشجرة وتتجدد كل يوم.</small></p>${DEEDS.map(x=>`<div>${flIcon(x[0])} ${x[1]}</div>`).join('')}${S.custom.map((c,i)=>`<div>${flIcon(c.id)} ${esc(c.n)}</div>`).join('')}</div><div class="card"><h3>للتجربة: شكل الشجرة</h3><div class="btns">${TREE_STAGES.map((t,i)=>btn('demo:'+t[0]+':ok:garden','مرحلة '+(i+1))).join('')}${btn('demo:28:pale:garden','باهتة')}${btn('demo:28:wilt:garden','ذابلة')}</div></div><div class="card">${wipe?'<p>ستُمسح كل بياناتك'+(user?' من هذا الجهاز ومن حسابك':' من هذا المتصفح')+'. متأكد؟</p>'+btn('wipe','نعم، امسح')+' '+btn('nowipe','إلغاء'):btn('askwipe','امسح بياناتي')}</div>`;return}
  const d=day(),f=S.g==='f',paused=f&&d.pause,L=level(d),hr=new Date().getHours(),slot=hr>=4&&hr<12?0:hr>=12&&hr<17?1:2;
  const friday=new Date(curKey()+'T12:00').getDay()===5;
  const shown=demo||st;
- let h=head+`<div class="card">${tree(shown)}<div style="text-align:center">${demo?'<small>معاينة فقط</small><br>'+btn('demo:','إنهاء المعاينة'):shown.state==='wilt'?'<b>تركتَها فذبلت.. اسقِها، لسه فيها روح 🥀</b>':shown.state==='pale'?'<b>فسيلتك اشتاقت للسقيا</b>':''}<div style="margin:6px 0"><span style="display:inline-block;padding:2px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px"><b>${streakLabel(st.count)}</b></span></div>${S.name?`<small style="display:block;margin-bottom:4px">أهلًا يا ${esc(S.name)} 🤍</small>`:''}<h2>${L[0]}</h2><small>${L[1]}</small></div>${st.count<2?'<p><small>💡 كلما التزمت وزدت من عباداتك كبرت هذه الشجرة وأزهرت.</small></p>':''}</div>
+ const todayT=demo?{birr:true,sadaqa:true,study:true,home:true}:d.t;
+ let h=head+`<div class="card">${tree(shown,false,todayT)}<div style="text-align:center">${demo?'<small>معاينة فقط</small><br>'+btn('demo:','إنهاء المعاينة'):shown.state==='wilt'?'<b>تركتَها فذبلت.. اسقِها، لسه فيها روح 🥀</b>':shown.state==='pale'?'<b>فسيلتك اشتاقت للسقيا</b>':''}<div style="margin:6px 0"><span style="display:inline-block;padding:2px 12px;border-radius:99px;border:1px solid var(--line);font-size:14px"><b>${streakLabel(st.count)}</b></span></div>${S.name?`<small style="display:block;margin-bottom:4px">أهلًا يا ${esc(S.name)} 🤍</small>`:''}<h2>${L[0]}</h2><small>${L[1]}</small></div>${st.count<2?'<p><small>💡 كلما التزمت وزدت من عباداتك كبرت هذه الشجرة وأزهرت.</small></p>':''}</div>
  <div class="btns" style="margin-bottom:10px">${btn('day:0','اليوم',!yest)}${btn('day:1','أمس',yest)}${btn('all',all?'وقتي الحالي فقط':'كل صلوات اليوم',all)}${f?btn('pause','إيقاف الصلاة والصيام<span style="display:block;font-size:12px;opacity:.8">(عُذر شرعي)</span>',d.pause):btn('sick','أنا تعبان<span style="display:block;font-size:12px;opacity:.8">(صلاة دون اختيار المكان)</span>',d.sick)}</div>`;
  const names=['الصباح','الظهر والعصر','المغرب والعشاء'];
  (all||yest?[0,1,2]:[slot]).forEach(s=>{let b='';
@@ -294,8 +399,8 @@ function render(){
  if(!all&&!yest)h+='<p style="text-align:center"><small>تظهر صلوات وقتك الحالي. اضغط «كل صلوات اليوم» لرؤية الباقي.</small></p>';
  h+=`<div class="card"><h3>في أي وقت</h3>${row('ورد القرآن',['صفحة أو صفحتان','أكثر من صفحتين','جزء 🏆'].map((t,i)=>btn('q:'+(i+1),t,d.q===i+1)).join(''))}${zrow(d,'aam')}${paused?'':tick(d,'fast','صيام تطوع أو أيام البيض')+tick(d,'ramadan','صيام رمضان')}</div>`;
  if(friday)h+=`<div class="card"><h3>الجمعة</h3>${tick(d,'kahf','قراءة سورة الكهف')}${tick(d,'salawat','الإكثار من الصلاة على النبي ﷺ')}</div>`;
- h+=`<div class="card"><h3>أعمال خير 🌸</h3>${DEEDS.map(x=>tick(d,x[0],`<span style="color:${x[2]}">✿</span> ${x[1]}`)).join('')}</div>
- <div class="card"><h3>مهامي الخاصة</h3>${S.custom.map((c,i)=>row(`<span style="color:${CC[i%3]}">✿</span> ${esc(c.n)}`,btn('t:'+c.id,d.t[c.id]?'✓ تم':'لم يتم بعد',d.t[c.id])+btn('del:'+i,'حذف'))).join('')}${S.custom.length<3?'<div class="row"><input id="new" maxlength="40" placeholder="مهمة جديدة" aria-label="مهمة جديدة">'+btn('add','أضف',0,'main')+'</div>':''}</div>`;
+ h+=`<div class="card"><h3>أعمال خير 🌸</h3>${DEEDS.map(x=>tick(d,x[0],`${flIcon(x[0])} ${x[1]}`)).join('')}</div>
+ <div class="card"><h3>مهامي الخاصة</h3>${S.custom.map((c,i)=>row(`${flIcon(c.id)} ${esc(c.n)}`,btn('t:'+c.id,d.t[c.id]?'✓ تم':'لم يتم بعد',d.t[c.id])+btn('del:'+i,'حذف'))).join('')}${S.custom.length<3?'<div class="row"><input id="new" maxlength="40" placeholder="مهمة جديدة" aria-label="مهمة جديدة">'+btn('add','أضف',0,'main')+'</div>':''}</div>`;
  A.innerHTML=h;
 }
 document.getElementById('app').addEventListener('click',async e=>{
@@ -335,7 +440,7 @@ document.getElementById('app').addEventListener('click',async e=>{
  }
  let dirty=false;
  if(a==='g'){const un=document.getElementById('uname');if(un)S.name=un.value.trim();S.g=x;S.start=keyOf(appNow());dirty=true}
- else if(a==='savename'){const un=document.getElementById('uname');S.name=un?un.value.trim():'';dirty=true}
+ else if(a==='savename'){const un=document.getElementById('uname');S.name=un?un.value.trim():'';nameSaved=true;dirty=true;setTimeout(()=>{nameSaved=false;if(view==='garden')render();},1800)}
  else if(a==='night'){night=!isNight();try{localStorage.setItem('faseela-night',night?'1':'0')}catch(e){}}
  else if(a==='view'){
   if(x!=='home'&&view==='home'&&!open)savedScroll=window.scrollY;
@@ -351,7 +456,24 @@ document.getElementById('app').addEventListener('click',async e=>{
  }
  else if(a==='day'){yest=x==='1';}
  else if(a==='all')all=!all;
- else if(a==='demo'){demo=x?{count:+x,state:y,health:1,deeds:{birr:8,sadaqa:5,study:3,home:2}}:null;view='home';scrollTo(0,0)}
+ else if(a==='logall'){logAll=!logAll;}
+ else if(a==='demo'){
+  if(x){
+   const from=b.dataset.a.split(':')[3]||view;
+   if(view==='garden')savedGardenScroll=window.scrollY;
+   demoFrom=from;
+   demo={count:+x,state:y,health:1,deeds:{birr:8,sadaqa:5,study:3,home:2}};
+   view='home';
+   history.pushState({view:'home',demo:true},'');navDepth++;
+   render();scrollTo(0,0);return;
+  }else{
+   const backTo=demoFrom;
+   demo=null;demoFrom='home';
+   if(navDepth>0){navDepth--;history.replaceState({view:backTo,open:null},'');}
+   if(backTo==='garden'){view='garden';render();requestAnimationFrame(()=>scrollTo(0,savedGardenScroll));return;}
+   else{view='home';render();requestAnimationFrame(()=>scrollTo(0,savedScroll));return;}
+  }
+ }
  else if(a==='askwipe')wipe=true;else if(a==='nowipe')wipe=false;
  else if(a==='wipe'){clearTimeout(syncTimer);S={g:'',name:'',days:{},custom:[],start:'',updatedAt:Date.now()};wipe=false;view='home';try{localStorage.removeItem(KEY)}catch(e){}if(user&&fbDb)fbDb.collection('users').doc(user.uid).delete().catch(()=>{});render();return}
  else if(a==='add'){const v=document.getElementById('new').value.trim();if(v&&S.custom.length<3){S.custom.push({id:'u'+Date.now(),n:v});dirty=true}}
@@ -373,6 +495,12 @@ document.getElementById('app').addEventListener('click',async e=>{
  else if(leaving&&view==='home'&&!open)requestAnimationFrame(()=>scrollTo(0,savedScroll));
 });
 window.addEventListener('popstate',()=>{
+ if(demo){
+  const backTo=demoFrom;
+  demo=null;demoFrom='home';
+  if(backTo==='garden'){view='garden';render();requestAnimationFrame(()=>scrollTo(0,savedGardenScroll));return;}
+  view='home';render();requestAnimationFrame(()=>scrollTo(0,savedScroll));return;
+ }
  if(open||view!=='home'){
   open=null;view='home';authMsg='';navDepth=0;
   render();
@@ -385,6 +513,8 @@ document.getElementById('app').addEventListener('keydown',e=>{
  else if(e.target.id==='uname'){const b=document.querySelector('[data-a="savename"]');if(b)b.click();}
  else if(e.target.id==='em'||e.target.id==='pw'){const b=document.querySelector('[data-a="authdo"]');if(b)b.click();}
 });
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirtyCloud&&user&&fbDb){clearTimeout(syncTimer);dirtyCloud=false;pushCloud();}});
+window.addEventListener('pagehide',()=>{if(dirtyCloud&&user&&fbDb){clearTimeout(syncTimer);dirtyCloud=false;pushCloud();}});
 try{history.replaceState({view:'home',open:null},'');}catch(e){}
 render();
 initCloud();

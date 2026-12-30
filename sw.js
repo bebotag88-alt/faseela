@@ -1,5 +1,31 @@
-const CACHE = 'faseela-cache-v5';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE = 'faseela-cache-v13';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './trees/bg-day.webp',
+  './trees/bg-night.webp',
+  './trees/fl-birr.webp',
+  './trees/fl-c0.webp',
+  './trees/fl-c1.webp',
+  './trees/fl-c2.webp',
+  './trees/fl-home.webp',
+  './trees/fl-sadaqa.webp',
+  './trees/fl-study.webp',
+  './trees/petal-1.webp',
+  './trees/petal-2.webp',
+  './trees/tree-1.webp',
+  './trees/tree-2.webp',
+  './trees/tree-3.webp',
+  './trees/tree-4.webp',
+  './trees/tree-5.webp',
+  './trees/tree-6.webp',
+  './trees/tree-7.webp',
+  './trees/tree-pale.webp',
+  './trees/tree-wilt.webp'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
